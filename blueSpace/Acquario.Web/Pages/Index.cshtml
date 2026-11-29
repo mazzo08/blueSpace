@@ -1,0 +1,36 @@
+@page
+@{
+    ViewData["Title"] = "Home";
+}
+
+<h1 class="mb-4">Acquario: vasche e sensori</h1>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Specie</h5>
+                <p class="card-text">Le specie animali ospitate nell'acquario.</p>
+                <a class="btn btn-primary" asp-page="/Specie/Index">Apri</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Vasche</h5>
+                <p class="card-text">Le vasche, con sala, capienza e tipo di acqua.</p>
+                <a class="btn btn-primary" asp-page="/Vasche/Index">Apri</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Lavoratori</h5>
+                <p class="card-text">Il personale che esegue gli interventi.</p>
+                <a class="btn btn-primary" asp-page="/Lavoratori/Index">Apri</a>
+            </div>
+        </div>
+    </div>
+</div>

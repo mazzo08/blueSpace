@@ -1,0 +1,41 @@
+@page
+@model Acquario.Web.Pages.Vasche.IndexModel
+@{
+    ViewData["Title"] = "Vasche";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Vasche</h1>
+    <a class="btn btn-primary" asp-page="Create">Aggiungi vasca</a>
+</div>
+
+@if (!Model.Elenco.Any())
+{
+    <p class="text-muted">Nessuna vasca registrata.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nome</th>
+                <th>Sala</th>
+                <th class="text-end">Litri</th>
+                <th class="text-end">Salinità (g/l)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var v in Model.Elenco)
+            {
+                <tr>
+                    <td>@v.IdVasca</td>
+                    <td>@v.NomeVasca</td>
+                    <td>@v.Sala</td>
+                    <td class="text-end">@v.Litri</td>
+                    <td class="text-end">@v.Salinita</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

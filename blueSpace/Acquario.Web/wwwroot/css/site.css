@@ -1,0 +1,4 @@
+/* Stili aggiuntivi dell'app (Bootstrap è caricato dal layout). */
+.form-narrow {
+    max-width: 520px;
+}

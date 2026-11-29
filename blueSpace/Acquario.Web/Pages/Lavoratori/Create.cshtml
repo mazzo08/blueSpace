@@ -1,0 +1,26 @@
+@page
+@model Acquario.Web.Pages.Lavoratori.CreateModel
+@{
+    ViewData["Title"] = "Aggiungi lavoratore";
+}
+
+<h1 class="h3 mb-3">Aggiungi lavoratore</h1>
+
+<form method="post" class="form-narrow">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Lavoratore.NomeLavoratore" class="form-label"></label>
+        <input asp-for="Lavoratore.NomeLavoratore" class="form-control" />
+        <span asp-validation-for="Lavoratore.NomeLavoratore" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Lavoratore.CognomeLavoratore" class="form-label"></label>
+        <input asp-for="Lavoratore.CognomeLavoratore" class="form-control" />
+        <span asp-validation-for="Lavoratore.CognomeLavoratore" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Salva</button>
+    <a class="btn btn-outline-secondary" asp-page="Index">Annulla</a>
+</form>

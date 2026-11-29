@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Acquario</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <nav class="navbar navbar-expand-md navbar-dark bg-primary mb-4">
+        <div class="container">
+            <a class="navbar-brand" asp-page="/Index">Acquario</a>
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" asp-page="/Specie/Index">Specie</a></li>
+                <li class="nav-item"><a class="nav-link" asp-page="/Vasche/Index">Vasche</a></li>
+                <li class="nav-item"><a class="nav-link" asp-page="/Lavoratori/Index">Lavoratori</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container pb-5">
+        @if (TempData["Messaggio"] is string messaggio)
+        {
+            <div class="alert alert-success" role="alert">@messaggio</div>
+        }
+
+        @RenderBody()
+    </main>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

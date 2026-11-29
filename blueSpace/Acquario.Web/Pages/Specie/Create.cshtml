@@ -1,0 +1,26 @@
+@page
+@model Acquario.Web.Pages.Specie.CreateModel
+@{
+    ViewData["Title"] = "Aggiungi specie";
+}
+
+<h1 class="h3 mb-3">Aggiungi specie</h1>
+
+<form method="post" class="form-narrow">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Specie.NomeSpecie" class="form-label"></label>
+        <input asp-for="Specie.NomeSpecie" class="form-control" />
+        <span asp-validation-for="Specie.NomeSpecie" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Specie.Descrizione" class="form-label"></label>
+        <textarea asp-for="Specie.Descrizione" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Specie.Descrizione" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Salva</button>
+    <a class="btn btn-outline-secondary" asp-page="Index">Annulla</a>
+</form>
