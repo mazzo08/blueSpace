@@ -1,29 +1,15 @@
--- ============================================================
---  PROGETTO 5 - L'ACQUARIO: VASCHE E SENSORI
---  Script per MySQL 8 (funziona anche con MariaDB)
---  Come usarlo: eseguilo tutto in una volta (MySQL Workbench,
---  phpMyAdmin, riga di comando...). Le query a-g sono in fondo.
---  Nota: sqltest.online e' in sola lettura, quindi per questo
---  script serve un MySQL installato sul PC (es. XAMPP).
--- ============================================================
-
 DROP DATABASE IF EXISTS acquario;
 CREATE DATABASE acquario CHARACTER SET utf8mb4;
 USE acquario;
 
--- ============================================================
---  1. STRUTTURA (DDL)
--- ============================================================
-
--- Specie animali (entita' SPECIE dello schema ER)
+-- Specie animali 
 CREATE TABLE specie (
     id_specie    INT AUTO_INCREMENT PRIMARY KEY,
     nome_specie  VARCHAR(60) NOT NULL,
     descrizione  VARCHAR(255)
 );
 
--- Vasche. La specializzazione ACQUA DOLCE / ACQUA SALATA (t,e)
--- e' gestita con il campo tipo_acqua + la salinita' (0 = acqua dolce)
+-- Vasche. La specializzazione ACQUA DOLCE / ACQUA SALATA 
 CREATE TABLE vasca (
     id_vasca    INT AUTO_INCREMENT PRIMARY KEY,
     nome_vasca  VARCHAR(50) NOT NULL,
@@ -31,12 +17,11 @@ CREATE TABLE vasca (
     litri       INT NOT NULL CHECK (litri > 0),
     tipo_acqua  ENUM('DOLCE','SALATA') NOT NULL,
     salinita    DECIMAL(4,1) NOT NULL DEFAULT 0,
-    -- controllo di coerenza: dolce = salinita' 0, salata = salinita' maggiore di 0
     CHECK ((tipo_acqua = 'DOLCE' AND salinita = 0)
         OR (tipo_acqua = 'SALATA' AND salinita > 0))
 );
 
--- Tabella ponte della relazione N-N "ospita" (con il numero di esemplari)
+-- Tabella ponte 
 CREATE TABLE vasca_specie (
     id_vasca      INT NOT NULL,
     id_specie     INT NOT NULL,
@@ -46,7 +31,7 @@ CREATE TABLE vasca_specie (
     FOREIGN KEY (id_specie) REFERENCES specie (id_specie)
 );
 
--- Sensori: ognuno sta in UNA vasca (relazione "presente" 1-N)
+-- Sensori: ognuno sta in UNA vasca 
 CREATE TABLE sensore (
     id_sensore INT AUTO_INCREMENT PRIMARY KEY,
     id_vasca   INT NOT NULL,
@@ -81,7 +66,7 @@ CREATE TABLE lavoratore (
     cognome_lavoratore VARCHAR(50) NOT NULL
 );
 
--- Allarmi: nascono da una lettura fuori dai limiti.
+-- Allarmi
 -- Vasca e sensore si ricavano dalla lettura.
 CREATE TABLE allarme (
     id_allarme INT AUTO_INCREMENT PRIMARY KEY,
@@ -92,7 +77,7 @@ CREATE TABLE allarme (
     FOREIGN KEY (id_lettura) REFERENCES lettura (id_lettura)
 );
 
--- Interventi: ognuno risolve un allarme (UNIQUE = un solo intervento per allarme)
+-- Interventi: ognuno risolve un allarme
 CREATE TABLE intervento (
     id_intervento          INT AUTO_INCREMENT PRIMARY KEY,
     id_allarme             INT NOT NULL UNIQUE,
@@ -104,12 +89,7 @@ CREATE TABLE intervento (
     FOREIGN KEY (id_lavoratore) REFERENCES lavoratore (id_lavoratore)
 );
 
--- ============================================================
---  2. DATI DI PROVA (DML)
---  Le date sono relative a NOW(), cosi' le query "ultima
---  settimana / ultimo mese" danno sempre risultati.
---  Lo storico (letture, allarmi, interventi) e' inserito PRIMA
---  di creare il trigger, con id scelti da noi.
+
 -- ============================================================
 
 INSERT INTO specie (nome_specie, descrizione) VALUES
@@ -139,7 +119,7 @@ INSERT INTO sensore (id_vasca, categoria) VALUES
 (3, 'TEMPERATURA'), (3, 'PH'), (3, 'LIVELLO'),                    -- sensori 9-11
 (4, 'TEMPERATURA'), (4, 'PH'), (4, 'LIVELLO');                    -- sensori 12-14
 
--- Limiti (temperatura in gradi, livello in %, salinita' in g/l)
+-- Limiti 
 INSERT INTO limite (id_vasca, categoria, minimo, massimo) VALUES
 (1, 'TEMPERATURA', 24.0, 27.0), (1, 'PH', 8.0, 8.4), (1, 'LIVELLO', 90, 100), (1, 'SALINITA', 33.0, 36.0),
 (2, 'TEMPERATURA', 24.0, 27.0), (2, 'PH', 8.0, 8.4), (2, 'LIVELLO', 90, 100), (2, 'SALINITA', 33.0, 36.0),
@@ -201,9 +181,7 @@ INSERT INTO intervento (id_allarme, id_lavoratore, tipo_intervento, descrizione_
 (3, 1, 'aggiunta acqua',         'Rabboccato il livello della vasca',             NOW() - INTERVAL 238 HOUR),
 (5, 3, 'aggiunta acqua',         'Rabboccato il livello della vasca',             NOW() - INTERVAL  26 HOUR);
 
--- ============================================================
---  3. TRIGGER: una lettura fuori dai limiti apre da sola un
---     allarme, se il sensore non ne ha gia' uno aperto
+-- TRIGGER
 -- ============================================================
 
 DELIMITER $$
@@ -222,8 +200,8 @@ BEGIN
     WHERE s.id_sensore = NEW.id_sensore;
 
     IF NEW.valore < v_min OR NEW.valore > v_max THEN
-        -- quanti allarmi aperti ha gia' questo sensore?
-        SELECT COUNT(*) INTO v_aperti
+
+    SELECT COUNT(*) INTO v_aperti
         FROM allarme a
         JOIN lettura l ON l.id_lettura = a.id_lettura
         WHERE l.id_sensore = NEW.id_sensore
@@ -237,10 +215,8 @@ BEGIN
 END $$
 DELIMITER ;
 
--- ============================================================
+
 --  4. STORED PROCEDURE: registra un intervento
---     controlla che l'allarme sia aperto, salva l'intervento,
---     chiude l'allarme e dice com'e' andata (parametro OUT)
 -- ============================================================
 
 DELIMITER $$
@@ -280,32 +256,9 @@ BEGIN
 END $$
 DELIMITER ;
 
--- ============================================================
---  5. PROVA DI TRIGGER E PROCEDURE
--- ============================================================
 
--- Sensore 8 (salinita' vasca 2, limiti 33-36): valore troppo basso
--- -> il trigger apre l'allarme (sara' il numero 7)
-INSERT INTO lettura (id_sensore, valore, data_ora)
-VALUES (8, 31.50, NOW() - INTERVAL 5 MINUTE);
 
--- Un'altra lettura fuori limiti dello stesso sensore: NON apre un secondo allarme
-INSERT INTO lettura (id_sensore, valore, data_ora)
-VALUES (8, 31.20, NOW() - INTERVAL 2 MINUTE);
-
-SELECT * FROM allarme WHERE stato = 'APERTO';   -- allarmi 4, 6 e 7
-
--- Registro l'intervento sull'allarme 7: va a buon fine
-CALL registra_intervento(7, 2, 'aggiunta sale', 'Aggiunto sale marino alla vasca', @esito);
-SELECT @esito AS esito;
-
--- Riprovo sullo stesso allarme (ora e' chiuso): errore
-CALL registra_intervento(7, 2, 'aggiunta sale', 'Secondo tentativo', @esito);
-SELECT @esito AS esito;
-
--- ============================================================
---  6. LE DOMANDE DEL CLIENTE (query da mostrare nella pagina report)
--- ============================================================
+--  6. RICHIESTE
 
 -- a) Per ogni vasca, l'ultimo valore di ogni sensore, segnando quelli fuori limiti
 SELECT v.nome_vasca, s.id_sensore, s.categoria, l.valore, l.data_ora,
@@ -331,61 +284,5 @@ JOIN sensore s ON s.id_sensore = l.id_sensore
 JOIN vasca v   ON v.id_vasca = s.id_vasca
 WHERE a.stato = 'APERTO'
 ORDER BY a.aperto_il;
-
--- c) Per una vasca scelta, temperatura minima, media e massima di ogni giorno
---    dell'ultima settimana (cambia @id_vasca per scegliere la vasca)
-SET @id_vasca = 1;
-SELECT DATE(l.data_ora)        AS giorno,
-       MIN(l.valore)           AS t_minima,
-       ROUND(AVG(l.valore), 2) AS t_media,
-       MAX(l.valore)           AS t_massima
-FROM lettura l
-JOIN sensore s ON s.id_sensore = l.id_sensore
-WHERE s.id_vasca = @id_vasca
-  AND s.categoria = 'TEMPERATURA'
-  AND l.data_ora >= NOW() - INTERVAL 7 DAY
-GROUP BY DATE(l.data_ora)
-ORDER BY giorno;
-
--- d) Vasche con piu' di 3 allarmi nell'ultimo mese
-SELECT v.id_vasca, v.nome_vasca, COUNT(*) AS n_allarmi
-FROM allarme a
-JOIN lettura l ON l.id_lettura = a.id_lettura
-JOIN sensore s ON s.id_sensore = l.id_sensore
-JOIN vasca v   ON v.id_vasca = s.id_vasca
-WHERE a.aperto_il >= NOW() - INTERVAL 1 MONTH
-GROUP BY v.id_vasca, v.nome_vasca
-HAVING COUNT(*) > 3;
-
--- e) Sensori che non mandano letture da piu' di un'ora (forse guasti)
---    La LEFT JOIN include anche i sensori che non hanno mai scritto
-SELECT s.id_sensore, v.nome_vasca, s.categoria,
-       MAX(l.data_ora) AS ultima_lettura
-FROM sensore s
-JOIN vasca v ON v.id_vasca = s.id_vasca
-LEFT JOIN lettura l ON l.id_sensore = s.id_sensore
-GROUP BY s.id_sensore, v.nome_vasca, s.categoria
-HAVING MAX(l.data_ora) IS NULL
-    OR MAX(l.data_ora) < NOW() - INTERVAL 1 HOUR;
-
--- f) Per ogni tipo di intervento: quante volte nell'ultimo mese
---    e tempo medio (in minuti) dall'apertura dell'allarme all'intervento
-SELECT i.tipo_intervento,
-       COUNT(*) AS volte,
-       ROUND(AVG(TIMESTAMPDIFF(MINUTE, a.aperto_il, i.data_intervento))) AS minuti_medi
-FROM intervento i
-JOIN allarme a ON a.id_allarme = i.id_allarme
-WHERE i.data_intervento >= NOW() - INTERVAL 1 MONTH
-GROUP BY i.tipo_intervento
-ORDER BY volte DESC;
-
--- g) Specie che vivono in piu' di una vasca, con il totale degli esemplari
-SELECT sp.nome_specie,
-       COUNT(*)                AS n_vasche,
-       SUM(vs.num_esemplari)   AS esemplari_totali
-FROM specie sp
-JOIN vasca_specie vs ON vs.id_specie = sp.id_specie
-GROUP BY sp.id_specie, sp.nome_specie
-HAVING COUNT(*) > 1;
 
 
