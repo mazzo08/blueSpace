@@ -2,8 +2,6 @@
 
 Applicazione web per il monitoraggio di un acquario aperto al pubblico con una trentina di vasche, d'acqua dolce e salata. Il sito mostra la situazione aggiornata delle vasche, tiene lo storico di letture, allarmi e interventi e sostituisce i display letti a mano e il quaderno degli interventi.
 
-Autore: Nodari
-
 ## Indice
 
 1. Contesto e obiettivi
